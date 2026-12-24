@@ -2,11 +2,12 @@
 
 **Summary**
 
-- 169 of the 180 age, serum bilirubin (TB), ALT, AST, albumin (ALB) and liver stiffness (Emean)
+- 230 of the 246 age, serum bilirubin (TB), ALT, AST, albumin (ALB) and liver stiffness (Emean)
   cells that the recipe below covers in Document S1, "table 2 Detailed information of enrolled
   patients", equal the output of NumPy's legacy normal generator, to the printed precision. They
-  are in all 16 healthy-control rows (P01–P16), 5 mild-fibrosis rows (P17–P21) and all 15
-  advanced-fibrosis rows (P23–P37).
+  are in all 16 healthy-control rows (P01–P16), 5 mild-fibrosis rows (P17–P21), all 17 viral
+  advanced-fibrosis rows (P23–P39), both NAFLD advanced-fibrosis rows (P40–P41) and all 7 viral
+  F4 rows (P42–P48).
 - Each reproduced column is `np.random.seed(s); np.random.normal(mean, SD, n)` with seed 42, 999
   or 1234, where `mean` and `SD` are the "mean ± SD" that Table S1 prints for that patient group
   and variable. Values are rounded to 2 decimals (age to whole years); a negative draw is printed
@@ -33,8 +34,8 @@ Findings discussed in this README file are presented for informational purposes 
    <https://doi.org/10.1016/j.isci.2026.116360> and download "Document S1. Figures S1–S19, Tables
    S1 and S2, and Data S1" from its Supplemental information (file `mmc1.pdf`; also listed under
    Supplementary files at <https://europepmc.org/article/PMC/PMC13378008>). The table "table 2
-   Detailed information of enrolled patients" is on printed pages 26–27 (PDF pages 27–28): rows
-   P01–P37, columns Age, Serum TB (umol/L), Serum ALT (U/L), Serum AST (U/L), Serum ALB (g/L) and
+   Detailed information of enrolled patients" is on printed pages 26–28 (PDF pages 27–29): rows
+   P01–P49, columns Age, Serum TB (umol/L), Serum ALT (U/L), Serum AST (U/L), Serum ALB (g/L) and
    Emean (kPa). The means and SDs used by the generator are in "table 1 Baseline characteristics of
    included patients" (Table S1) on printed page 25. `table2_patients.csv` in this repository is a
    transcription of every row and column of table 2.
@@ -56,13 +57,13 @@ Findings discussed in this README file are presented for informational purposes 
    It prints:
    ```
    Document S1, table 2: published vs np.random.normal(Table S1 mean, Table S1 SD), rounded as printed, negatives printed as 0.01
-     Age                   31 of  31 cells reproduced
-     Serum TB (umol/L)     26 of  26 cells reproduced
-     Serum ALT (U/L)       29 of  29 cells reproduced
-     Serum AST (U/L)       34 of  34 cells reproduced
-     Serum ALB (g/L)       34 of  34 cells reproduced
-     Emean (kPa)           15 of  15 cells reproduced
-   Cells the recipe covers that are printed differently (11):
+     Age                   42 of  42 cells reproduced
+     Serum TB (umol/L)     37 of  37 cells reproduced
+     Serum ALT (U/L)       40 of  40 cells reproduced
+     Serum AST (U/L)       44 of  44 cells reproduced
+     Serum ALB (g/L)       43 of  43 cells reproduced
+     Emean (kPa)           24 of  24 cells reproduced
+   Cells the recipe covers that are printed differently (16):
      P12 TB    published   12.33  generated   12.2220
      P15 ALT   published   16.35  generated   16.2534
      P15 AST   published   18.00  generated   17.9892
@@ -74,11 +75,16 @@ Findings discussed in this README file are presented for informational purposes 
      P28 ALB   published   39.53  generated   39.5234
      P30 TB    published    0.02  generated -105.5965
      P35 TB    published    12.3  generated  -39.5838
+     P47 AST   published   37.56  generated   37.5761
+     P47 ALB   published   37.10  generated   37.0943
+     P47 Emean published   12.95  generated   12.9388
+     P48 ALB   published   49.29  generated   49.2981
+     P48 Emean published   16.50  generated   16.5110
 
-   169 of 169 claimed cells reproduced exactly at the printed precision.
+   230 of 230 claimed cells reproduced exactly at the printed precision.
    ```
-   Success is the last line `169 of 169 claimed cells reproduced exactly at the printed
-   precision.` and exit status 0. The 11 cells listed in the middle are covered by the recipe but
+   Success is the last line `230 of 230 claimed cells reproduced exactly at the printed
+   precision.` and exit status 0. The 16 cells listed in the middle are covered by the recipe but
    printed differently (see "Not explained"); they are not counted. The script writes
    `compare.csv`, with the published value, the generated value and their difference for every
    cell.
@@ -104,10 +110,12 @@ Findings discussed in this README file are presented for informational purposes 
 ## Table
 
 Document S1 is the article's only supplementary document. Its "table 2 Detailed information of
-enrolled patients" lists 37 people, P01–P37, with Age, Stage, Disease, Serum TB (umol/L), Serum
+enrolled patients" lists 49 people, P01–P49, with Age, Stage, Disease, Serum TB (umol/L), Serum
 ALT (U/L), Serum AST (U/L), Serum ALB (g/L), Emean (kPa) and "Relative expression of ZDHHC17".
 P01–P16 are "Normal histology", P17–P22 "Mild fibrosis (F0-1)" (P22 NAFLD, the rest "Viral
-hepatic fibrosis") and P23–P37 "Advanced fibrosis (F2-3)", all viral.
+hepatic fibrosis"), P23–P41 "Advanced fibrosis (F2-3)" (P40–P41 NAFLD, the rest viral) and
+P42–P49 "Liver fibrosis (F4)" (P49 NAFLD, the rest viral). The P42 Emean is printed "14，38" with
+a full-width comma; `table2_patients.csv` has 14.38.
 
 What the paper says:
 
@@ -154,24 +162,34 @@ mild_ast = np.random.normal(21.4, 7.8, 5)       # Serum AST (U/L)
 np.random.seed(1234)
 mild_alb = np.random.normal(41.24, 7.22, 5)     # Serum ALB (g/L)
 
-# --- Advanced fibrosis (F2-3), viral hepatic fibrosis, 15 rows (P23-P37) ---
+# --- Advanced fibrosis (F2-3), viral hepatic fibrosis, 17 rows (P23-P39) ---
 np.random.seed(42)
-adv_age = np.random.normal(53.63, 10.63, 15)    # Age (years)
+adv_age = np.random.normal(53.63, 10.63, 17)    # Age (years)
 np.random.seed(999)
-adv_tb = np.random.normal(35.09, 67.27, 15)     # Serum TB (umol/L)
+adv_tb = np.random.normal(35.09, 67.27, 17)     # Serum TB (umol/L)
 np.random.seed(1234)
-adv_alt = np.random.normal(47, 51.09, 15)       # Serum ALT (U/L)
+adv_alt = np.random.normal(47, 51.09, 17)       # Serum ALT (U/L)
 np.random.seed(42)
-adv_ast = np.random.normal(68.75, 117.64, 15)   # Serum AST (U/L)
+adv_ast = np.random.normal(68.75, 117.64, 17)   # Serum AST (U/L)
 np.random.seed(42)
-adv_alb = np.random.normal(41.16, 6.99, 15)     # Serum ALB (g/L)
+adv_alb = np.random.normal(41.16, 6.99, 17)     # Serum ALB (g/L)
 np.random.seed(42)
-adv_emean = np.random.normal(8.31, 1.68, 15)    # Emean (kPa)
+adv_emean = np.random.normal(8.31, 1.68, 17)    # Emean (kPa)
 
 # A negative draw is printed as 0.01
 adv_tb[adv_tb < 0] = 0.01
 adv_alt[adv_alt < 0] = 0.01
 adv_ast[adv_ast < 0] = 0.01
+
+# --- Advanced fibrosis (F2-3), NAFLD, 2 rows (P40-P41), and liver fibrosis (F4), viral,
+# 7 rows (P42-P48): seed 42 for every column (Age, TB, ALT, AST, ALB, Emean) ---
+advn_cols, f4_cols = [], []
+for m, s in [(68.5, 14.85), (30.8, 14.99), (68, 69.3), (63, 59.4), (46, 2.12), (8.4, 1.81)]:
+    np.random.seed(42)
+    advn_cols.append(np.random.normal(m, s, 2))
+for m, s in [(51.5, 15.4), (22.78, 12.73), (47.33, 22.76), (42.5, 21.03), (38.67, 6.73), (13.4, 1.97)]:
+    np.random.seed(42)
+    f4_cols.append(np.random.normal(m, s, 7))
 
 # Controls are printed in draw order 0-4, 6-15, with draw 5 as the last row (P16)
 order = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 5]
@@ -183,9 +201,13 @@ print('Number    AST    ALB')
 for k in range(5):
     print(f'P{17 + k:02d}  {mild_ast[k]:6.2f} {mild_alb[k]:6.2f}')
 print('Number  Age     TB    ALT    AST    ALB  Emean')
-for k in range(15):
+for k in range(17):
     print(f'P{23 + k:02d}  {adv_age[k]:5.0f} {adv_tb[k]:6.2f} {adv_alt[k]:6.2f} '
           f'{adv_ast[k]:6.2f} {adv_alb[k]:6.2f} {adv_emean[k]:5.2f}')
+for first, cols in [(40, advn_cols), (42, f4_cols)]:
+    for k in range(len(cols[0])):
+        print(f'P{first + k:02d}  {cols[0][k]:5.0f} '
+              + ' '.join(f'{c[k]:6.2f}' for c in cols[1:5]) + f' {cols[5][k]:5.2f}')
 ```
 
 - **Healthy controls, P01–P16: 74 of 80 cells.** Age and ALB are reproduced in all 16 rows, TB,
@@ -194,15 +216,21 @@ for k in range(15):
   39.86 ± 5.87). The rows take draws 0–4 and 6–15 in order; draw 5 is the last row, P16 (draws 4
   and 5 differ only in the fifth decimal, so P05 and P16 could equally be swapped; compare their
   generated values in `compare.csv`).
-- **Advanced fibrosis, P23–P37: 86 of 90 cells.** Age, AST, ALB and Emean restart seed 42, ALT
-  uses seed 1234 and TB seed 999, all with draws 0–14 in row order and the Table S1 "Advanced
-  fibrosis (F2-3), Viral hepatic fibrosis" mean ± SD (e.g. AST 68.75 ± 117.64). Seven reproduced
-  cells are negative draws printed as 0.01 (ALT of P24, P32, P36; AST of P36, P37; TB of P26,
+- **Advanced fibrosis, viral, P23–P39: 98 of 102 cells.** Age, AST, ALB and Emean restart seed
+  42, ALT uses seed 1234 and TB seed 999, all with draws 0–16 in row order and the Table S1 "Advanced
+  fibrosis (F2-3), Viral hepatic fibrosis" mean ± SD (e.g. AST 68.75 ± 117.64). Eight reproduced
+  cells are negative draws printed as 0.01 (ALT of P24, P32, P36; AST of P36, P37, P39; TB of P26,
   P36).
+- **Advanced fibrosis, NAFLD, P40–P41: 12 of 12 cells.** Every column restarts seed 42 and takes
+  draws 0–1 with the Table S1 "Advanced fibrosis (F2-3), NAFLD" mean ± SD (n = 2).
+- **Liver fibrosis (F4), viral, P42–P48: 37 of 42 cells.** Every column restarts seed 42 and takes
+  draws 0–6 in row order with the Table S1 "Liver fibrosis (F4), Viral hepatic fibrosis" mean ±
+  SD. Age, TB and ALT are reproduced in all 7 rows, AST in 6, ALB and Emean in 5; the five other
+  cells are in P47 and P48 (see "Not explained").
 - **Mild fibrosis, P17–P21: 9 of 10 cells.** AST uses seed 999 and ALB seed 1234, draws 0–4 with
   the Table S1 mild viral mean ± SD; they are the same draws as the first five advanced-group TB
-  and ALT values. The mild group's Age, TB, ALT and Emean, and the NAFLD row P22, are not
-  reproduced (see "Not explained").
+  and ALT values. The mild group's Age, TB, ALT and Emean, and the single-patient NAFLD rows P22
+  and P49, are not reproduced (see "Not explained").
 - No column is derived from another. The paper does not say that any of these values were
   simulated.
 
@@ -211,8 +239,8 @@ To run the program and check it against the table, follow "How to reproduce".
 ## Published vs generated values
 
 Built from `compare.csv`. "gen." is the generated value rounded as printed (0.01 for a negative
-draw); bold cells differ; "–" means the recipe does not cover the cell. Emean (15 of 15 advanced
-rows reproduced) is in `compare.csv`.
+draw); bold cells differ; "–" means the recipe does not cover the cell. Emean (24 of the 26
+generated cells reproduced) is in `compare.csv`.
 
 <table>
 <tr><th rowspan="2">Number</th><th colspan="2">Age</th><th colspan="2">Serum TB (umol/L)</th><th colspan="2">Serum ALT (U/L)</th><th colspan="2">Serum AST (U/L)</th><th colspan="2">Serum ALB (g/L)</th></tr>
@@ -254,6 +282,18 @@ rows reproduced) is in `compare.csv`.
 <tr><td>P35</td><td>56</td><td>56</td><td><b>12.3</b></td><td><b>0.01</b></td><td>95.71</td><td>95.71</td><td>97.21</td><td>97.21</td><td>42.85</td><td>42.85</td></tr>
 <tr><td>P36</td><td>33</td><td>33</td><td>0.01</td><td>0.01</td><td>0.01</td><td>0.01</td><td>0.01</td><td>0.01</td><td>27.79</td><td>27.79</td></tr>
 <tr><td>P37</td><td>35</td><td>35</td><td>22.42</td><td>22.42</td><td>29.93</td><td>29.93</td><td>0.01</td><td>0.01</td><td>29.10</td><td>29.10</td></tr>
+<tr><td>P38</td><td>48</td><td>48</td><td>89.78</td><td>89.78</td><td>47.11</td><td>47.11</td><td>2.60</td><td>2.60</td><td>37.23</td><td>37.23</td></tr>
+<tr><td>P39</td><td>43</td><td>43</td><td>24.24</td><td>24.24</td><td>67.71</td><td>67.71</td><td>0.01</td><td>0.01</td><td>34.08</td><td>34.08</td></tr>
+<tr><td>P40</td><td>76</td><td>76</td><td>38.25</td><td>38.25</td><td>102.42</td><td>102.42</td><td>92.50</td><td>92.50</td><td>47.05</td><td>47.05</td></tr>
+<tr><td>P41</td><td>66</td><td>66</td><td>28.73</td><td>28.73</td><td>58.42</td><td>58.42</td><td>54.79</td><td>54.79</td><td>45.71</td><td>45.71</td></tr>
+<tr><td>P42</td><td>59</td><td>59</td><td>29.10</td><td>29.10</td><td>58.64</td><td>58.64</td><td>52.95</td><td>52.95</td><td>42.01</td><td>42.01</td></tr>
+<tr><td>P43</td><td>49</td><td>49</td><td>21.02</td><td>21.02</td><td>44.18</td><td>44.18</td><td>39.59</td><td>39.59</td><td>37.74</td><td>37.74</td></tr>
+<tr><td>P44</td><td>61</td><td>61</td><td>31.03</td><td>31.03</td><td>62.07</td><td>62.07</td><td>56.12</td><td>56.12</td><td>43.03</td><td>43.03</td></tr>
+<tr><td>P45</td><td>75</td><td>75</td><td>42.17</td><td>42.17</td><td>81.99</td><td>81.99</td><td>74.53</td><td>74.53</td><td>48.92</td><td>48.92</td></tr>
+<tr><td>P46</td><td>48</td><td>48</td><td>19.80</td><td>19.80</td><td>42.00</td><td>42.00</td><td>37.58</td><td>37.58</td><td>37.09</td><td>37.09</td></tr>
+<tr><td>P47</td><td>48</td><td>48</td><td>19.80</td><td>19.80</td><td>42.00</td><td>42.00</td><td><b>37.56</b></td><td><b>37.58</b></td><td><b>37.10</b></td><td><b>37.09</b></td></tr>
+<tr><td>P48</td><td>76</td><td>76</td><td>42.88</td><td>42.88</td><td>83.27</td><td>83.27</td><td>75.71</td><td>75.71</td><td><b>49.29</b></td><td><b>49.30</b></td></tr>
+<tr><td>P49</td><td>46</td><td>–</td><td>227.1</td><td>–</td><td>89.00</td><td>–</td><td>143.00</td><td>–</td><td>22.70</td><td>–</td></tr>
 </table>
 
 ## Blocks by seed
@@ -263,38 +303,39 @@ One generator, NumPy's legacy `normal`, with three seeds, each restarted for eve
 
 | seed | generator | blocks | cells reproduced | draws used | where |
 |---|---|---|---|---|---|
-| 42 | NumPy legacy `normal` | 9 | 133 | 0-15 | Normal histology P01-P16: Age, TB, ALT, AST, ALB; Advanced viral P23-P37: Age, AST, ALB, Emean |
-| 999 | NumPy legacy `normal` | 2 | 17 | 0-14 | Mild viral P17-P21: AST; Advanced viral P23-P37: TB |
-| 1234 | NumPy legacy `normal` | 2 | 19 | 0-14 | Mild viral P17-P21: ALB; Advanced viral P23-P37: ALT |
-| total | | 13 | 169 | | |
+| 42 | NumPy legacy `normal` | 21 | 190 | 0-16 | Normal histology P01-P16: Age, TB, ALT, AST, ALB; Advanced viral P23-P39: Age, AST, ALB, Emean; Advanced NAFLD P40-P41: Age, TB, ALT, AST, ALB, Emean; F4 viral P42-P48: Age, TB, ALT, AST, ALB, Emean |
+| 999 | NumPy legacy `normal` | 2 | 19 | 0-16 | Mild viral P17-P21: AST; Advanced viral P23-P39: TB |
+| 1234 | NumPy legacy `normal` | 2 | 21 | 0-16 | Mild viral P17-P21: ALB; Advanced viral P23-P39: ALT |
+| total | | 25 | 230 | | |
 
-Seed 42 is restarted for nine columns in two patient groups, so the control and advanced-fibrosis
-columns share the same draws 0–14; seeds 999 and 1234 are each used once in the mild group and
-once in the advanced group, again sharing draws 0–4.
+Seed 42 is restarted for 21 columns in four patient groups, so the control, advanced-fibrosis
+and F4 columns share the same draws (0–1 in the advanced NAFLD rows, 0–6 in the F4 rows, 0–15
+in the controls, 0–16 in the viral advanced rows); seeds 999 and 1234 are each used once in the
+mild group and once in the advanced group, again sharing draws 0–4.
 
 ## Supporting observations
 
 `python checks.py` (no generator needed):
 
-1. **Group sizes.** Table S1's group sizes add up to 49, as in the Methods, but table 2 has 37
-   rows: 15 advanced viral patients against 17 in Table S1, and none of the 2 advanced NAFLD or 8
-   F4 patients.
+1. **Group sizes.** Table S1's group sizes add up to 49, as in the Methods, and table 2 has 49
+   rows, one per participant, with the same number of rows in each group as Table S1.
 2. **Table S1 against table 2.** The table 2 rows do not reproduce the Table S1 summaries exactly
    (control age 49.88 ± 13.42 against 50.19 ± 13.75; advanced AST 89.33 ± 85.68 against 68.75 ±
    117.64). This is what a sample drawn from normal(mean, SD) gives.
-3. **P22** (the one mild NAFLD patient) equals the Table S1 mild NAFLD column (n = 1) in all 7
-   columns.
+3. **P22 and P49** (the one mild and the one F4 NAFLD patient) each equal their Table S1 NAFLD
+   column (n = 1) in all 7 columns.
 4. **Columns in step.** In the controls, age has Pearson r = 0.9998 with TB, ALT, AST and ALB; in
-   the advanced group, r = 0.9996 with ALB and Emean. Standardised with the Table S1 mean and SD,
+   the viral advanced group, r = 0.9996 with ALB and Emean; in the viral F4 group, r = 0.9998 with
+   all five. Standardised with the Table S1 mean and SD,
    the four serum values of a control row agree to within 0.003 in 14 of the 16 rows (not P12 and
    P15).
 5. **Near-identical rows.** P05/P16 (age 47; TB 10.27/10.28, ALT 19.61/19.62, AST 19.60/19.61,
-   ALB 38.49/38.49), P10/P11 (age 44, serum values within 0.02) and P27/P28 (age 51; AST, ALB and
-   Emean within 0.01).
-6. **Cells printed as 0.01–0.03.** Nine cells, all in the advanced group; P36 has 0.01 for TB, ALT
+   ALB 38.49/38.49), P10/P11 (age 44, serum values within 0.02), P27/P28 (age 51; AST, ALB and
+   Emean within 0.01) and P46/P47 (age 48; TB and ALT equal, AST, ALB and Emean within 0.02).
+6. **Cells printed as 0.01–0.03.** Ten cells, all in the viral advanced group; P36 has 0.01 for TB, ALT
    and AST.
 7. **Methods summary.** "60.9% (20/33)" – 20/33 is 60.6%. The mean age of the 21 patient rows is
-   51.90 and the n-weighted mean of Table S1's patient groups is 52.76, against "52.4 years" in
+   54.09 and the n-weighted mean of Table S1's patient groups is 52.76, against "52.4 years" in
    the Methods.
 8. **ZDHHC17 in controls** averages 1.0012 (range 0.85–1.40), matching Table S1's "1".
 
@@ -306,7 +347,7 @@ comparison was made.
 
 ## Not explained
 
-- **Eleven cells that the recipe covers are printed differently** (`replay.py` lists them):
+- **Sixteen cells that the recipe covers are printed differently** (`replay.py` lists them):
   - P16 TB, ALT and AST are 0.01 above the generated values (10.28, 19.62, 19.61 against 10.27,
     19.61, 19.60), and P28 ALB is 0.01 above (39.53 against 39.52). P16 and P28 are the rows
     whose draws nearly equal another row's (P05, P27).
@@ -314,7 +355,10 @@ comparison was made.
     (32.64): one digit differs.
   - TB of P28, P30 and P35 is printed as 0.03, 0.02 and 12.3, where the draws are negative
     (−8.56, −105.60, −39.58); the other negative draws are printed as 0.01.
-- **Mild group, P17–P21, Age, TB, ALT and Emean (20 cells), and all 37 ZDHHC17 values** are not
+  - In the F4 rows, P47 AST 37.56 (generated 37.58), P47 ALB 37.10 (37.09), P47 Emean 12.95
+    (12.94), P48 ALB 49.29 (49.30) and P48 Emean 16.50 (16.51). P47 is the row whose draw nearly
+    equals P46's.
+- **Mild group, P17–P21, Age, TB, ALT and Emean (20 cells), and all 49 ZDHHC17 values** are not
   reproduced. `screen/seed_search.py` fixes the Table S1 mild-group mean and SD and compares
   every run of 5 consecutive draws among the first 60 with each mild column: NumPy legacy seeds
   0–399,999, and NumPy `default_rng`, Python `random.gauss` / `normalvariate` and legacy NumPy
@@ -323,10 +367,9 @@ comparison was made.
   scattered over unrelated seeds; the only 5-of-5 hit is seed 999 for AST, and the only other
   serum hit is seed 1234 for ALB (4 of 5, the P18 digit). `rngdetect screen`
   (CPU, 34,246 streams from 1,105 seeds, any mean and scale) finds nothing in the ZDHHC17 column
-  (all 37 rows, controls, patients) or in the mild rows' Age, TB, ALT, Emean and ZDHHC17 stacked
-  into one column (`screen/out/`).
-- **P22** equals the Table S1 single-patient NAFLD column and is not a draw.
-- The values of the 12 participants of Table S1 who have no row in table 2.
+  of P01–P37 (all 37 rows, controls, patients; P38–P49 were not screened) or in the mild rows'
+  Age, TB, ALT, Emean and ZDHHC17 stacked into one column (`screen/out/`).
+- **P22 and P49** equal the Table S1 single-patient NAFLD columns and are not draws.
 
 ## Open checks
 
@@ -390,7 +433,7 @@ cover the rest of the reproduction.
 
 | file | contents |
 |---|---|
-| `table2_patients.csv` | Document S1 table 2, all 37 rows and 10 columns, transcribed |
+| `table2_patients.csv` | Document S1 table 2, all 49 rows and 10 columns, transcribed |
 | `replay.py` | regenerates the values with NumPy and compares every cell; writes `compare.csv` and `blocks_by_seed.md` |
 | `compare.csv` | published, generated and diff for Age, TB, ALT, AST, ALB and Emean of every row |
 | `blocks_by_seed.md` | the "Blocks by seed" table |

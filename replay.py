@@ -40,18 +40,34 @@ RECIPES = {
     # Mild fibrosis (F0-1), viral hepatic fibrosis, P17-P21 (Table S1, n = 5)
     ('mild', 'Serum AST (U/L)'): (999, 21.4, 7.8),
     ('mild', 'Serum ALB (g/L)'): (1234, 41.24, 7.22),
-    # Advanced fibrosis (F2-3), viral hepatic fibrosis, P23-P37 (Table S1 says n = 17)
+    # Advanced fibrosis (F2-3), viral hepatic fibrosis, P23-P39 (Table S1, n = 17)
     ('advanced', 'Age'): (42, 53.63, 10.63),
     ('advanced', 'Serum TB (umol/L)'): (999, 35.09, 67.27),
     ('advanced', 'Serum ALT (U/L)'): (1234, 47, 51.09),
     ('advanced', 'Serum AST (U/L)'): (42, 68.75, 117.64),
     ('advanced', 'Serum ALB (g/L)'): (42, 41.16, 6.99),
     ('advanced', 'Emean (kPa)'): (42, 8.31, 1.68),
+    # Advanced fibrosis (F2-3), NAFLD, P40-P41 (Table S1, n = 2)
+    ('advanced NAFLD', 'Age'): (42, 68.5, 14.85),
+    ('advanced NAFLD', 'Serum TB (umol/L)'): (42, 30.8, 14.99),
+    ('advanced NAFLD', 'Serum ALT (U/L)'): (42, 68, 69.3),
+    ('advanced NAFLD', 'Serum AST (U/L)'): (42, 63, 59.4),
+    ('advanced NAFLD', 'Serum ALB (g/L)'): (42, 46, 2.12),
+    ('advanced NAFLD', 'Emean (kPa)'): (42, 8.4, 1.81),
+    # Liver fibrosis (F4), viral hepatic fibrosis, P42-P48 (Table S1, n = 7)
+    ('F4', 'Age'): (42, 51.5, 15.4),
+    ('F4', 'Serum TB (umol/L)'): (42, 22.78, 12.73),
+    ('F4', 'Serum ALT (U/L)'): (42, 47.33, 22.76),
+    ('F4', 'Serum AST (U/L)'): (42, 42.5, 21.03),
+    ('F4', 'Serum ALB (g/L)'): (42, 38.67, 6.73),
+    ('F4', 'Emean (kPa)'): (42, 13.4, 1.97),
 }
 GROUPS = {
     'control': [f'P{i:02d}' for i in range(1, 17)],
     'mild': [f'P{i:02d}' for i in range(17, 22)],
-    'advanced': [f'P{i:02d}' for i in range(23, 38)],
+    'advanced': [f'P{i:02d}' for i in range(23, 40)],
+    'advanced NAFLD': ['P40', 'P41'],
+    'F4': [f'P{i:02d}' for i in range(42, 49)],
 }
 # Which draw each patient row takes. Controls: 16 draws; draw 5 is printed as the last
 # row, P16 (draws 4 and 5 differ only in the 4th decimal of z, see checks.py).
@@ -59,6 +75,8 @@ DRAW = {p: k for k, p in enumerate(['P01', 'P02', 'P03', 'P04', 'P05', 'P16', 'P
                                     'P09', 'P10', 'P11', 'P12', 'P13', 'P14', 'P15'])}
 DRAW.update({p: k for k, p in enumerate(GROUPS['mild'])})
 DRAW.update({p: k for k, p in enumerate(GROUPS['advanced'])})
+DRAW.update({p: k for k, p in enumerate(GROUPS['advanced NAFLD'])})
+DRAW.update({p: k for k, p in enumerate(GROUPS['F4'])})
 
 # Cells the recipe covers but that are printed differently (see README "Not explained").
 NOT_REPRODUCED = {
@@ -66,6 +84,8 @@ NOT_REPRODUCED = {
     ('P16', 'Serum TB (umol/L)'), ('P16', 'Serum ALT (U/L)'), ('P16', 'Serum AST (U/L)'),
     ('P18', 'Serum ALB (g/L)'),
     ('P28', 'Serum TB (umol/L)'), ('P28', 'Serum ALB (g/L)'), ('P30', 'Serum TB (umol/L)'), ('P35', 'Serum TB (umol/L)'),
+    ('P47', 'Serum AST (U/L)'), ('P47', 'Serum ALB (g/L)'), ('P47', 'Emean (kPa)'),
+    ('P48', 'Serum ALB (g/L)'), ('P48', 'Emean (kPa)'),
 }
 
 rows = list(csv.DictReader(open(HERE / 'table2_patients.csv', encoding='utf-8')))
@@ -90,7 +110,7 @@ out, ok, n_claimed, bad, listed_misses = [], 0, 0, [], []
 per_col = {c: [0, 0] for c in COLS}
 for r in rows:
     p = r['Number']
-    rec = {'Number': p, 'Group': group_of.get(p, 'mild (NAFLD)')}
+    rec = {'Number': p, 'Group': group_of.get(p, {'P22': 'mild (NAFLD)', 'P49': 'F4 (NAFLD)'}.get(p))}
     for col in COLS:
         s = SHORT[col]
         pub = r[col]
@@ -123,7 +143,8 @@ with open(HERE / 'compare.csv', 'w', newline='', encoding='utf-8') as f:
 
 # blocks_by_seed.md: one row per seed, for the README's "Blocks by seed" table
 GROUP_NAME = {'control': 'Normal histology P01-P16', 'mild': 'Mild viral P17-P21',
-              'advanced': 'Advanced viral P23-P37'}
+              'advanced': 'Advanced viral P23-P39', 'advanced NAFLD': 'Advanced NAFLD P40-P41',
+              'F4': 'F4 viral P42-P48'}
 lines = ['| seed | generator | blocks | cells reproduced | draws used | where |',
          '|---|---|---|---|---|---|']
 tot_b = tot_c = 0

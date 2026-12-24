@@ -18,7 +18,10 @@ GROUPS = {
     'Normal histology (P01-P16)': [f'P{i:02d}' for i in range(1, 17)],
     'Mild, viral (P17-P21)': [f'P{i:02d}' for i in range(17, 22)],
     'Mild, NAFLD (P22)': ['P22'],
-    'Advanced, viral (P23-P37)': [f'P{i:02d}' for i in range(23, 38)],
+    'Advanced, viral (P23-P39)': [f'P{i:02d}' for i in range(23, 40)],
+    'Advanced, NAFLD (P40-P41)': ['P40', 'P41'],
+    'F4, viral (P42-P48)': [f'P{i:02d}' for i in range(42, 49)],
+    'F4, NAFLD (P49)': ['P49'],
 }
 # Table S1 (mean, SD, n) per group; SD None where Table S1 prints a single value
 S1 = {
@@ -29,11 +32,18 @@ S1 = {
                                   ZDHHC17=(0.89, 0.05)),
     'Mild, NAFLD (P22)': dict(n=1, Age=(47, None), TB=(13.1, None), ALT=(30, None), AST=(20, None),
                               ALB=(38.5, None), Emean=(4.88, None), ZDHHC17=(0.73, None)),
-    'Advanced, viral (P23-P37)': dict(n=17, Age=(53.63, 10.63), TB=(35.09, 67.27), ALT=(47, 51.09),
+    'Advanced, viral (P23-P39)': dict(n=17, Age=(53.63, 10.63), TB=(35.09, 67.27), ALT=(47, 51.09),
                                       AST=(68.75, 117.64), ALB=(41.16, 6.99), Emean=(8.31, 1.68),
                                       ZDHHC17=(0.46, 0.16)),
+    'Advanced, NAFLD (P40-P41)': dict(n=2, Age=(68.5, 14.85), TB=(30.8, 14.99), ALT=(68, 69.3),
+                                      AST=(63, 59.4), ALB=(46, 2.12), Emean=(8.4, 1.81),
+                                      ZDHHC17=(0.77, 0.43)),
+    'F4, viral (P42-P48)': dict(n=7, Age=(51.5, 15.4), TB=(22.78, 12.73), ALT=(47.33, 22.76),
+                                AST=(42.5, 21.03), ALB=(38.67, 6.73), Emean=(13.4, 1.97),
+                                ZDHHC17=(0.44, 0.19)),
+    'F4, NAFLD (P49)': dict(n=1, Age=(46, None), TB=(227.1, None), ALT=(89, None), AST=(143, None),
+                            ALB=(22.7, None), Emean=(35.15, None), ZDHHC17=(0.52, None)),
 }
-S1_OTHER = {'Advanced, NAFLD': 2, 'F4, viral': 7, 'F4, NAFLD': 1}
 
 
 def col(ps, c):
@@ -56,12 +66,10 @@ def obs(text):
 
 
 obs('Group sizes. Methods: 49 participants, 33 with LF and 16 healthy controls.')
-n_s1 = sum(v['n'] for v in S1.values()) + sum(S1_OTHER.values())
+n_s1 = sum(v['n'] for v in S1.values())
 print(f'   Table S1 group sizes add up to {n_s1}; table 2 has {len(rows)} rows.')
 for g, ps in GROUPS.items():
     print(f'   {g:28s} table 2: {len(ps):2d} rows   Table S1 n = {S1[g]["n"]}')
-for g, n in S1_OTHER.items():
-    print(f'   {g:28s} table 2:  0 rows   Table S1 n = {n}')
 
 obs('Table S1 mean +/- SD against the same statistics of the table 2 rows '
     '(the generated columns use the Table S1 numbers as the normal mean and SD).')
@@ -78,13 +86,15 @@ for g, ps in GROUPS.items():
         print(f'     {s:8s} Table S1 {m:g}' + (f' +/- {sd:g}' if sd else '')
               + f'   table 2 rows {mean(v):.2f} +/- {stdev(v):.2f}')
 
-obs('P22, the one mild NAFLD patient, against the Table S1 mild NAFLD column (n = 1).')
-same = [SHORT[c] for c in COLS if float(by['P22'][c]) == S1['Mild, NAFLD (P22)'][SHORT[c]][0]]
-print(f'   equal in {len(same)} of {len(COLS)} columns: {", ".join(same)}')
+obs('P22 and P49, the single mild and F4 NAFLD patients, against their Table S1 columns (n = 1).')
+for p, g in [('P22', 'Mild, NAFLD (P22)'), ('P49', 'F4, NAFLD (P49)')]:
+    same = [SHORT[c] for c in COLS if float(by[p][c]) == S1[g][SHORT[c]][0]]
+    print(f'   {p}: equal in {len(same)} of {len(COLS)} columns: {", ".join(same)}')
 
 obs('Columns move in step within a group: Pearson r between age and each lab column.')
 for g, cs in [('Normal histology (P01-P16)', COLS[1:5]),
-              ('Advanced, viral (P23-P37)', COLS[1:6]),
+              ('Advanced, viral (P23-P39)', COLS[1:6]),
+              ('F4, viral (P42-P48)', COLS[1:6]),
               ('Mild, viral (P17-P21)', COLS[1:6])]:
     ps = GROUPS[g]
     print(f'   {g}: ' + ', '.join(f'{SHORT[c]} {pearson(col(ps, "Age"), col(ps, c)):.4f}' for c in cs))
@@ -100,7 +110,7 @@ for p in ps:
 print(f'   rows whose four values agree to within 0.003: {tight} of {len(ps)}')
 
 obs('Pairs of rows with the same age whose seed-42 columns differ by at most 0.02.')
-for a, b in [('P05', 'P16'), ('P10', 'P11'), ('P27', 'P28')]:
+for a, b in [('P05', 'P16'), ('P10', 'P11'), ('P27', 'P28'), ('P46', 'P47')]:
     diffs = [f'{SHORT[c]} {by[a][c]}/{by[b][c]}' for c in COLS[:6] if by[a][c] or by[b][c]]
     print(f'   {a} / {b}: ' + '; '.join(diffs))
 
@@ -112,7 +122,7 @@ print(f'   {len(low)} cells; patients with more than one: '
       + ', '.join(sorted({p for p, _, _ in low if sum(q == p for q, _, _ in low) > 1})))
 
 obs('Methods: "The mean age of the patient group was 52.4 years, with 60.9% (20/33) being male."')
-pat = GROUPS['Mild, viral (P17-P21)'] + GROUPS['Mild, NAFLD (P22)'] + GROUPS['Advanced, viral (P23-P37)']
+pat = [p for g, ps in GROUPS.items() if not g.startswith('Normal') for p in ps]
 print(f'   20/33 = {100 * 20 / 33:.1f}%')
 print(f'   mean age of the {len(pat)} patient rows of table 2: {mean(col(pat, "Age")):.2f}')
 w = [(5, 47.8), (1, 47), (17, 53.63), (2, 68.5), (7, 51.5), (1, 46)]
